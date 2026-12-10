@@ -98,6 +98,9 @@ docker compose --profile like-prod up --build --exit-code-from tests-security  (
 - O teste de segurança confirma que o `recoveryCode` **não** vaza no corpo da resposta quando `NODE_ENV=production`.
 - Relatório navegável disponível como artifact, mesmo em caso de falha.
 
+### 🐞 Bugs conhecidos
+Os bugs são registrados como [issues com a label `bug`](https://github.com/LucasMCFidelis/email-service-eventsCatalog-/issues?q=is%3Aissue+is%3Aopen+label%3Abug) neste repositório e também incluídos no [projeto de bug tracking](https://github.com/users/LucasMCFidelis/projects/6), responsável por acompanhar os bugs do *Catálogo de Eventos* como um todo. O [`BUGS.md`](BUGS.md) aponta para as issues e o projeto, e traz as recomendações e o modelo para registrar um novo bug.
+
 ---
 
 ## 🚀 Reproduzindo os testes localmente

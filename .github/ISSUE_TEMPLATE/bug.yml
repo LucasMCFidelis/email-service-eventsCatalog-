@@ -1,0 +1,121 @@
+name: 🐞 Bug
+description: Registrar um bug do EmailService (detectado na CI ou reproduzido localmente).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de preencher, leia as recomendações em [`BUGS.md`](https://github.com/LucasMCFidelis/email-service-eventsCatalog-/blob/main/BUGS.md).
+        **Título:** descreva o comportamento errado, não a correção. Ex.: *Código de recuperação de senha exposto em produção*.
+
+  - type: checkboxes
+    id: duplicidade
+    attributes:
+      label: Verificação
+      options:
+        - label: Confirmei que não existe uma issue aberta para o mesmo problema (mesma causa raiz).
+          required: true
+
+  - type: dropdown
+    id: severidade
+    attributes:
+      label: Severidade
+      description: "Crítica: segurança, autorização ou perda de dados · Alta: regra de negócio ou contrato de resposta quebrado · Média: status HTTP ou mensagem de erro fora do esperado · Baixa: inconsistência sem impacto para quem consome a API."
+      options:
+        - Crítica
+        - Alta
+        - Média
+        - Baixa
+    validations:
+      required: true
+
+  - type: dropdown
+    id: origem
+    attributes:
+      label: Origem
+      description: Nem toda asserção falhando é bug da API. Confira se o teste ou o mock está correto antes de escolher "API".
+      options:
+        - API (EmailService)
+        - Collection de testes
+        - Mock (User)
+        - A validar
+    validations:
+      required: true
+
+  - type: input
+    id: rota
+    attributes:
+      label: Rota / componente
+      description: Método e rota afetados, e arquivo(s) envolvido(s), se souber.
+      placeholder: "POST /send-recovery-code · src/services/recoveryCodeService.ts"
+    validations:
+      required: true
+
+  - type: textarea
+    id: detectado-por
+    attributes:
+      label: Detectado por
+      description: Pasta / request da collection e nome da asserção que falha. Liste todas as que falham pela mesma causa.
+      placeholder: |
+        - recovery / Envio de Recovery Code / Enviar recovery code
+          - Status code deve ser 200
+          - Valida mensagem de sucesso
+    validations:
+      required: true
+
+  - type: input
+    id: execucao
+    attributes:
+      label: Execução de referência
+      description: Link do CI run, commit e data (ou "local" + commit, se reproduzido na sua máquina).
+      placeholder: "https://github.com/LucasMCFidelis/email-service-eventsCatalog-/actions/runs/... · 535011e · 22/10/2026"
+    validations:
+      required: true
+
+  - type: input
+    id: cenario-mock
+    attributes:
+      label: Cenário de mock
+      description: Valores dos headers de cenário enviados na requisição, se houver.
+      placeholder: "x-mock-scenario=SUCCESS_GET_USER
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Subir o ambiente com `docker compose --profile test up --build`
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+
+  - type: textarea
+    id: obtido
+    attributes:
+      label: Resultado obtido
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidência
+      description: Cole o trecho relevante do log do Newman ou do compose. Os artifacts da CI (`relatorio-newman`, `compose-logs-test`) expiram, então não dependa só do link.
+      render: shell
+
+  - type: textarea
+    id: causa
+    attributes:
+      label: Causa provável
+
+  - type: textarea
+    id: observacoes
+    attributes:
+      label: Observações
