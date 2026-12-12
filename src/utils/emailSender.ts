@@ -2,7 +2,7 @@ import axios from "axios";
 import { handleAxiosError } from "@lucasmcfidelis/events-catalog-common";
 
 export async function sendEmail(to: string, subject: string, html: string) {
-  if (process.env.MOCK_EMAIL === "true") {
+  if (process.env.ACTIVE_MOCK === "true") {
     console.log("📧 Mock email enviado");
     return;
   }

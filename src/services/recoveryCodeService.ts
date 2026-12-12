@@ -8,7 +8,7 @@ import { prisma } from "../utils/db/prisma.js";
 import { CodeValidationProps } from "../interfaces/CodeValidationProps.js";
 import { schemaEmail } from "../schemas/schemaEmail.js";
 import axios from "axios";
-import { resolveServiceUrl, handleAxiosError } from "@lucasmcfidelis/events-catalog-common";
+import { resolveServiceUrl, handleAxiosError, buildServiceHeaders } from "@lucasmcfidelis/events-catalog-common";
 
 const userServiceUrl = resolveServiceUrl("USER");
 
@@ -19,13 +19,7 @@ async function sendRecoveryCode(email: string, scenario?: string) {
   try {
     await axios.get(
       `${userServiceUrl}/users?userEmail=${email}`,
-      scenario
-        ? {
-            headers: {
-              "x-mock-scenario": scenario,
-            },
-          }
-        : {}
+      { headers: buildServiceHeaders({ scenario }) }
     );
   } catch (error) {
     handleAxiosError(error);

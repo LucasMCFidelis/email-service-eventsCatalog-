@@ -28,8 +28,7 @@ x-app-env: &app-env
   DATABASE_URL_EMAIL: postgresql://${DB_USER:-test}:${DB_PASSWORD:-test}@email-db:5432/${DB_NAME:-email_test}
   USER_SERVICE_URL_DEV: http://user-service:8080
   USER_SERVICE_URL_PROD: http://user-service:8080
-  MOCK_USER: true
-  MOCK_EMAIL: true
+  ACTIVE_MOCK: true
 
 services:
   db:

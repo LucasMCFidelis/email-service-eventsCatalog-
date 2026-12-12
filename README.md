@@ -9,7 +9,7 @@ Serviço de recuperação de senha (envio e validação de código por e-mail) d
 O EmailService depende de dois pontos externos para funcionar: o **UserService** (para confirmar que o e-mail pertence a um usuário cadastrado) e um **provedor de envio de e-mail** real. Em vez de testar contra esses dois pontos de verdade, a pipeline sobe o **EmailService de verdade** — com banco de dados real via Postgres, tudo orquestrado pelo [`docker-compose.yml`](docker-compose.yml) — e mocka apenas as duas dependências externas:
 
 - **UserService** → mockado pelo serviço `user-service-mock` (WireMock, buildado do repositório de testes).
-- **Envio de e-mail** → mockado internamente via a flag `MOCK_EMAIL=true`, que faz o serviço logar o envio em vez de chamar o provedor real.
+- **Envio de e-mail** → mockado internamente via a flag `ACTIVE_MOCK=true`, que faz o serviço logar o envio em vez de chamar o provedor real.
 
 Isso garante:
 
@@ -29,7 +29,7 @@ Três repositórios sustentam essa estratégia:
 | [`collectionTestApiEmailService`](https://github.com/LucasMCFidelis/collectionTestApiEmailService) | Collection Postman com os casos de teste de envio e validação de código, além dos testes smoke. |
 | [`collectionTestApiUserService`](https://github.com/LucasMCFidelis/collectionTestApiUserService) | Mappings do WireMock que simulam o UserService por cenário — o mesmo mock reaproveitado pelo `auth-service`. |
 
-O modo mock só é ativado com `MOCK_USER="true"` + header `x-mock-scenario` na requisição — fora disso, o header é ignorado e a chamada vai para a URL real. Ou seja, não há risco de mock "vazar" para produção.
+O modo mock só é ativado com `ACTIVE_MOCK="true"` + header `x-mock-scenario` na requisição — fora disso, o header é ignorado e a chamada vai para a URL real. Ou seja, não há risco de mock "vazar" para produção.
 
 ---
 
@@ -52,7 +52,7 @@ Assim como no `auth-service`, toda a orquestração dos testes foi movida para o
 2. Sobe o ambiente via Compose, que builda e orquestra:
    - **`db`**: Postgres de teste (efêmero, `tmpfs`).
    - **`migrate`**: roda `prisma migrate deploy` contra o `db` e encerra (`service_completed_successfully`).
-   - **`app`**: o EmailService real (mesmo `Dockerfile` de produção, estágio `prod`), com `MOCK_USER=true` e `MOCK_EMAIL=true` sempre ligados — só o `START_SCRIPT` muda entre os dois jobs.
+   - **`app`**: o EmailService real (mesmo `Dockerfile` de produção, estágio `prod`), com `ACTIVE_MOCK=true` sempre ligado — só o `START_SCRIPT` muda entre os dois jobs.
    - **`user-service-mock`**: builda direto do repositório [`collectionTestApiUserService`](https://github.com/LucasMCFidelis/collectionTestApiUserService) (mesmo mock reaproveitado pelo `auth-service`), exposto na rede como `user-service`.
    - **`tests-functional`** (job `test`) ou **`tests-security`** (job `security-smoke`): builda direto do repositório [`collectionTestApiEmailService`](https://github.com/LucasMCFidelis/collectionTestApiEmailService), rodando a collection com Newman contra o `app` assim que ele fica *healthy*.
      - `tests-functional` roda as pastas `functional-smoke` + `recovery`.
@@ -72,9 +72,9 @@ docker compose --profile like-prod up --build --exit-code-from tests-security  (
 ┌──────────────────────────┐  x-mock-scenario   ┌────────────────────────────┐
 │  tests-functional /      │───────────────────>│  app                       │
 │  tests-security (Newman) │                    │  (EmailService real)       │
-│  build: repo             │<───────────────────│  MOCK_USER=true            │
-│  collectionTestApi-      │  200/400 + msg     │  MOCK_EMAIL=true           │
-│  EmailService            │  (sem recoveryCode │  START_SCRIPT: start[:dev] │
+│  build: repo             │<───────────────────│  ACTIVE_MOCK=true          │
+│  collectionTestApi-      │  200/400 + msg     │  START_SCRIPT: start[:dev] │
+│  EmailService            │  (sem recoveryCode │                            │
 │  depends_on: app         │   se like-prod)    └───────┬───────────┬────────┘
 │  (service_healthy)       │                            │           │
 └──────────────────────────┘    GET /users?userEmail=...│           │ INSERT/UPDATE
@@ -123,7 +123,7 @@ cd email-service-eventsCatalog-
 cp .env.example .env
 ```
 
-Nada aqui é obrigatório para o `docker compose`: `DATABASE_URL_EMAIL`, `USER_SERVICE_URL_DEV`/`_PROD`, `MOCK_USER` e `MOCK_EMAIL` já vêm fixados no `docker-compose.yml` para o ambiente de teste. O `.env` só é útil para:
+Nada aqui é obrigatório para o `docker compose`: `DATABASE_URL_EMAIL`, `USER_SERVICE_URL_DEV`/`_PROD`, `ACTIVE_MOCK` já vêm fixados no `docker-compose.yml` para o ambiente de teste. O `.env` só é útil para:
 
 ```env
 # Caminho para os repositórios de teste (opcional — só para usar versões locais em vez de puxar do GitHub)
@@ -140,7 +140,7 @@ EMAIL_SECURITY_TEST=seu-email-de-teste@exemplo.com
 docker compose --profile test up --build --exit-code-from tests-functional
 ```
 
-Builda e sobe, na ordem certa: `db` (Postgres efêmero) → `migrate` (`prisma migrate deploy`) → `app` (EmailService real, `START_SCRIPT=start:dev` → `NODE_ENV=development`, `MOCK_USER=true`, `MOCK_EMAIL=true`) e `user-service-mock` (buildado do repositório [`collectionTestApiUserService`](https://github.com/LucasMCFidelis/collectionTestApiUserService)) → `tests-functional` (buildado do repositório [`collectionTestApiEmailService`](https://github.com/LucasMCFidelis/collectionTestApiEmailService)), que roda as pastas `functional-smoke` + `recovery` contra o `app` assim que ele fica saudável. Nesse modo o `recoveryCode` **aparece** na resposta (útil para inspecionar o fluxo manualmente).
+Builda e sobe, na ordem certa: `db` (Postgres efêmero) → `migrate` (`prisma migrate deploy`) → `app` (EmailService real, `START_SCRIPT=start:dev` → `NODE_ENV=development`, `ACTIVE_MOCK=true`) e `user-service-mock` (buildado do repositório [`collectionTestApiUserService`](https://github.com/LucasMCFidelis/collectionTestApiUserService)) → `tests-functional` (buildado do repositório [`collectionTestApiEmailService`](https://github.com/LucasMCFidelis/collectionTestApiEmailService)), que roda as pastas `functional-smoke` + `recovery` contra o `app` assim que ele fica saudável. Nesse modo o `recoveryCode` **aparece** na resposta (útil para inspecionar o fluxo manualmente).
 
 `--exit-code-from tests-functional` faz o comando terminar com o código de saída da collection.
 
@@ -180,7 +180,6 @@ Detalhes de cada cenário de teste (envio, validação e smoke) estão documenta
 | `START_SCRIPT` | opcional (Docker) | `start:dev` (padrão, `NODE_ENV=development`) ou `start` (`NODE_ENV=production`). Decide qual script do `package.json` roda — e é esse script, via `cross-env`, quem fixa o `NODE_ENV`; um `NODE_ENV` passado por fora não tem efeito. |
 | `NODE_ENV` | ✔️ (fixado pelo script, não por fora) | `development` ou `production` — define o sufixo de URL usado (`_DEV`/`_PROD`) e se o `recoveryCode` é exposto na resposta. |
 | `USER_SERVICE_URL_DEV` / `USER_SERVICE_URL_PROD` | ✔️ (em CI e em dev com mock) | Aponta para o mock (WireMock/`user-service-mock`) em testes. |
-| `MOCK_USER` | opcional | `"true"` habilita o repasse do `x-mock-scenario` (só usado em teste/CI/dev com mock). |
-| `MOCK_EMAIL` | opcional | `"true"` faz o serviço simular o envio do e-mail em vez de chamar o provedor real (só usado em teste/CI/dev com mock). |
+| `ACTIVE_MOCK` | opcional | `"true"` habilita o repasse do `x-mock-scenario` (só usado em teste/CI/dev com mock) e simulação do envio de e-mail. |
 | `MAIL_SERVER_ENDPOINT` / `API_MAIL_KEY` | obrigatórias fora do modo mock | Credenciais do provedor real de envio de e-mail. |
 | `EMAIL_SECURITY_TEST` | ✔️ (só para o profile `like-prod`) | E-mail de teste passado ao Newman (`emailSecurityTest`) para o teste de segurança. |
