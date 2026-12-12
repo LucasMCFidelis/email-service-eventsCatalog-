@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { emailService } from "../services/recoveryCodeService.js";
-import { handleError } from "../utils/handleError.js";
+import { handleError } from "@lucasmcfidelis/events-catalog-common";
 import { CodeValidationProps } from "../interfaces/CodeValidationProps.js";
 
 export async function sendRecoveryCodeRoute(

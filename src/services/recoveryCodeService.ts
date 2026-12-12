@@ -8,8 +8,7 @@ import { prisma } from "../utils/db/prisma.js";
 import { CodeValidationProps } from "../interfaces/CodeValidationProps.js";
 import { schemaEmail } from "../schemas/schemaEmail.js";
 import axios from "axios";
-import { resolveServiceUrl } from "../utils/resolveServiceUrl.js";
-import { handleAxiosError } from "../utils/handleAxiosError.js";
+import { resolveServiceUrl, handleAxiosError } from "@lucasmcfidelis/events-catalog-common";
 
 const userServiceUrl = resolveServiceUrl("USER");
 
