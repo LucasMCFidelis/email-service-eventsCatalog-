@@ -1,5 +1,5 @@
 import axios from "axios";
-import { handleAxiosError } from "./handleAxiosError.js";
+import { handleAxiosError } from "@lucasmcfidelis/events-catalog-common";
 
 export async function sendEmail(to: string, subject: string, html: string) {
   if (process.env.MOCK_EMAIL === "true") {
